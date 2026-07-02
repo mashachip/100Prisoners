@@ -1,0 +1,442 @@
+/* 8-бит оформление. Палитра — переменные ниже плюс синий и чёрный,
+   которые заведены только в render.js для подсветки отдельного узника
+   на канвасе (см. комментарий там). Новых цветов сверх этого не заводим.
+   --color-accent/--color-fail — итог ВСЕГО прогона (рамка, статус),
+   отдельно от подсветки конкретного узника внутри канваса. */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("assets/font/PressStart2P-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --color-bg: #0f0f1e;
+  --color-panel: #1b2735;
+  --color-text: #eaf2ef;
+  --color-accent: #4ecdc4; /* зелёный: акцент UI и подсветка успеха */
+  --color-fail: #ff5e5e; /* подсветка неудачи */
+  --color-box-closed: #35374b;
+  --color-box-opened: #f4a442;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  background: var(--color-bg);
+  color: var(--color-text);
+  max-width: 640px; /* мобильный/узкий вид: одна колонка, под размер canvas */
+  margin: 2em auto;
+  padding: 0 1em;
+  accent-color: var(--color-accent);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+}
+
+/* Двухколоночный макет только когда реально есть место (не на телефоне) */
+@media (min-width: 1000px) {
+  body {
+    max-width: 1060px;
+  }
+
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .controls-col {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+
+  .display-col {
+    flex: 0 0 600px;
+    position: sticky;
+    top: 1em;
+  }
+}
+
+h1,
+h2 {
+  color: var(--color-accent);
+  font-size: 1.1em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.top-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  text-align: center;
+}
+
+.top-row h1 {
+  margin: 0;
+}
+
+.top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.settings-panel {
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  padding: 0.8em 1em;
+  margin: 0 0 1.2em;
+}
+
+.settings-panel .checkbox-field {
+  margin-bottom: 0;
+}
+
+/* Читаемый шрифт вместо пиксельного — для тех, кому Press Start 2P тяжело читать.
+   Меняем только шрифт, остальной 8-бит стиль (цвета, рамки, крупные пиксели
+   на canvas) не трогаем. */
+body.readable-font {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.hint {
+  font-size: 0.7em;
+  opacity: 0.75;
+  margin-top: -0.6em;
+  margin-bottom: 1em;
+  line-height: 1.6;
+}
+
+.info-panel {
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  padding: 0.8em 1em;
+  margin-bottom: 1.2em;
+  font-size: 0.75em;
+}
+
+.info-panel summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  font-size: 1.05em;
+}
+
+.info-body {
+  margin-top: 0.8em;
+}
+
+.info-body h3 {
+  color: var(--color-accent);
+  font-size: 0.95em;
+  margin: 1em 0 0.4em;
+}
+
+.info-body h3:first-child {
+  margin-top: 0;
+}
+
+.info-body p {
+  line-height: 1.8;
+  margin: 0 0 0.6em;
+}
+
+hr {
+  border: 1px solid var(--color-accent);
+  margin: 2em 0;
+}
+
+fieldset {
+  display: flex;
+  gap: 1.5em;
+  border: 2px solid var(--color-accent);
+  padding: 0.8em;
+  margin-bottom: 1em;
+}
+
+legend {
+  padding: 0 0.4em;
+}
+
+label {
+  font-size: 0.85em;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-bottom: 1em;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1em;
+  margin-bottom: 1.2em;
+}
+
+button {
+  font-family: inherit;
+  font-size: 0.85em;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border: none;
+  padding: 0.8em 1.2em;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #000;
+}
+
+button:active {
+  box-shadow: 1px 1px 0 #000;
+  transform: translate(2px, 2px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input[type="number"] {
+  font-family: inherit;
+  font-size: 0.85em;
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+  padding: 0.4em;
+  width: 5em;
+}
+
+input[type="number"]:disabled {
+  opacity: 0.5;
+}
+
+#output {
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  padding: 1em;
+  white-space: pre-wrap;
+  font-size: 0.8em;
+  line-height: 1.6;
+  min-height: 2.4em;
+}
+
+#output.status-success {
+  color: var(--color-accent);
+}
+
+#output.status-fail {
+  color: var(--color-fail);
+}
+
+#boxes-canvas {
+  border: 3px solid var(--color-accent);
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto; /* сохраняет квадратные пропорции 200x200 на любой ширине */
+  aspect-ratio: 1 / 1;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+#boxes-canvas.result-success {
+  border-color: var(--color-accent);
+}
+
+#boxes-canvas.result-fail {
+  border-color: var(--color-fail);
+}
+
+.speed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  font-size: 0.85em;
+  margin: 1em 0;
+  padding: 0.8em 1em;
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+}
+
+.speed-field input[type="range"] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--color-box-closed);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+}
+
+.speed-field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: var(--color-accent);
+  border: 2px solid #000;
+  cursor: pointer;
+}
+
+.speed-field input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: var(--color-accent);
+  border: 2px solid #000;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.speed-field input[type="range"]::-moz-range-track {
+  background: var(--color-box-closed);
+  height: 24px;
+}
+
+.speed-hint {
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+#anim-status {
+  font-size: 0.8em;
+  min-height: 1.6em;
+}
+
+#anim-status.status-success {
+  color: var(--color-accent);
+}
+
+#anim-status.status-fail {
+  color: var(--color-fail);
+}
+
+.scoreboard {
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  padding: 0.8em 1em;
+  margin-top: 1em;
+}
+
+.scoreboard h2 {
+  font-size: 0.85em;
+  margin: 0 0 0.6em;
+  text-shadow: none;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: 0.75em;
+  padding: 0.3em 0;
+}
+
+.score-value {
+  color: var(--color-accent);
+}
+
+.chart-panel {
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  padding: 0.8em 1em;
+  margin-top: 1em;
+}
+
+.chart-panel .row {
+  margin-bottom: 0.6em;
+}
+
+.chart-wrap {
+  position: relative;
+}
+
+#hist-canvas {
+  width: 100%;
+  aspect-ratio: 300 / 170;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--color-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-text);
+  font-size: 0.65em;
+  line-height: 1.5;
+  padding: 0.4em 0.6em;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.legend {
+  display: flex;
+  gap: 1.2em;
+  font-size: 0.7em;
+  margin-top: 0.6em;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+}
+
+.swatch-optimal {
+  background: #3987e5;
+}
+
+.swatch-random {
+  background: #199e70;
+}
+
+#chart-table-wrap {
+  margin-top: 0.8em;
+  font-size: 0.65em;
+}
+
+#chart-table-wrap summary {
+  cursor: pointer;
+  color: var(--color-accent);
+}
+
+#chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.6em;
+}
+
+#chart-table th,
+#chart-table td {
+  border: 1px solid var(--color-accent);
+  padding: 0.3em 0.4em;
+  text-align: right;
+}
+
+#chart-table th:first-child,
+#chart-table td:first-child {
+  text-align: left;
+}
